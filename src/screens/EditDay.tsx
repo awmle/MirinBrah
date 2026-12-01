@@ -6,10 +6,10 @@ import type { Go } from '../routes';
 import type { PlanItem } from '../types';
 import { WEEKDAYS, mmss, parseRest, restMask } from '../dates';
 import { defaultDeloadSets, exerciseName } from '../logic';
-import { addItem, clearDeloadOverride, makeRestDay, moveItem, removeItem, renameDay, replaceItemExercise, updateItem } from '../actions';
+import { addItem, clearDeloadOverride, makeRestDay, moveItem, removeItem, renameDay, renameExercise, replaceItemExercise, updateItem } from '../actions';
 import { TextSheet } from './Routines';
 
-type SheetState = { kind: 'add' } | { kind: 'replace'; item: PlanItem } | { kind: 'more'; item: PlanItem; index: number } | { kind: 'remove'; item: PlanItem } | { kind: 'rename' } | { kind: 'rest' } | null;
+type SheetState = { kind: 'add' } | { kind: 'replace'; item: PlanItem } | { kind: 'more'; item: PlanItem; index: number } | { kind: 'remove'; item: PlanItem } | { kind: 'renameExercise'; item: PlanItem } | { kind: 'rename' } | { kind: 'rest' } | null;
 
 export function EditDay({ routineId, day, go }: { routineId: string; day: number; go: Go }) {
   const data = useData();
@@ -138,6 +138,9 @@ export function EditDay({ routineId, day, go }: { routineId: string; day: number
               <Icon name="down" /> Move down
             </button>
           </div>
+          <button type="button" className="btn" onClick={() => setSheet({ kind: 'renameExercise', item: sheet.item })}>
+            Rename exercise
+          </button>
           <button type="button" className="btn danger" onClick={() => setSheet({ kind: 'remove', item: sheet.item })}>
             Remove from {plan.name}
           </button>
@@ -153,6 +156,23 @@ export function EditDay({ routineId, day, go }: { routineId: string; day: number
           onConfirm={() => {
             removeItem(routineId, day, sheet.item.id);
             close();
+          }}
+        />
+      )}
+      {sheet?.kind === 'renameExercise' && (
+        <TextSheet
+          title="Rename exercise"
+          label="Exercise name"
+          initial={exerciseName(data, sheet.item.exerciseId)}
+          confirmLabel="Save"
+          onClose={close}
+          onConfirm={(name) => {
+            if (renameExercise(sheet.item.exerciseId, name)) {
+              showToast('Exercise renamed');
+              close();
+            } else {
+              showToast(`"${name}" already exists`, 2600);
+            }
           }}
         />
       )}

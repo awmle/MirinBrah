@@ -136,3 +136,15 @@ describe('exercise notes', () => {
     expect(exerciseNotes(d, 'bench', d.sessions[3]).map((n) => n.text)).toEqual(['Elbows in', 'Old cue']);
   });
 });
+
+describe('rename exercise', () => {
+  it('allows a change of capitals only, but not a clash with another exercise', async () => {
+    const { renameExerciseIn } = await import('./actions');
+    const d = data([]);
+    d.exercises.push({ id: 'rdl', name: 'Romanian Deadlift' });
+    expect(renameExerciseIn(d, 'rdl', '  Romanian   deadlift ')).toBe(true);
+    expect(d.exercises.find((e) => e.id === 'rdl')?.name).toBe('Romanian deadlift');
+    expect(renameExerciseIn(d, 'rdl', 'bench press')).toBe(false);
+    expect(d.exercises.find((e) => e.id === 'rdl')?.name).toBe('Romanian deadlift');
+  });
+});

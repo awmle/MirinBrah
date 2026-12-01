@@ -12,6 +12,26 @@ export function findOrCreateExercise(d: Data, name: string): string {
   return id;
 }
 
+/** Renames an exercise everywhere it's used (all routines and its history). Returns false if another exercise already has that name. */
+export function renameExerciseIn(d: Data, exerciseId: string, name: string): boolean {
+  const clean = name.trim().replace(/\s+/g, ' ');
+  if (!clean) return false;
+  const clash = d.exercises.find((e) => e.id !== exerciseId && e.name.toLowerCase() === clean.toLowerCase());
+  if (clash) return false;
+  const ex = d.exercises.find((e) => e.id === exerciseId);
+  if (!ex) return false;
+  ex.name = clean;
+  return true;
+}
+
+export function renameExercise(exerciseId: string, name: string): boolean {
+  let ok = false;
+  update((d) => {
+    ok = renameExerciseIn(d, exerciseId, name);
+  });
+  return ok;
+}
+
 export function createRoutine(name: string): string {
   const id = uid();
   update((d) => {
